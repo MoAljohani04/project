@@ -1,0 +1,86 @@
+@page "/editproduct/{Id:int}"
+@using System.Net.Http.Headers
+@inject HttpClient Http
+@inject NavigationManager navigation
+<h1>Edit Product</h1>
+
+<hr />
+@if (item == null)
+{
+    <p>Loading</p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            ID<input class="form-control" @bind="@item.Id" readonly />
+            <div class="form-group">
+                <label class="control-label">Name</label>
+                <input class="form-control" @bind="@item.Name" />
+            </div>
+            <div class="form-group">
+                <label class="control-label">Category</label>
+                <input class="form-control" @bind="@item.Category" />
+            </div>
+            <div class="form-group">
+                <label class="control-label">Brand</label>
+                <input class="form-control" @bind="@item.Brand" />
+            </div>
+            <div class="form-group">
+                <label class="control-label">Description</label>
+                <input class="form-control" @bind="@item.Description" />
+            </div>
+            <div class="form-group">
+                <label class="control-label">Price</label>
+                <input type="number" class="form-control" @bind="@item.Price" />
+            </div>
+            <div class="form-group">
+                <label class="control-label">Stock</label>
+                <input type="number" class="form-control" @bind="@item.Stock" />
+            </div>
+            <div class="form-group">
+                <label class="control-label">Image</label><br />
+                <img src="@(Api.Items + "images/" + item.Image)" width="120" />
+                <InputFile class="form-control" OnChange="SelectFile" accept="image/*" />
+            </div>
+            <div class="form-group mt-2">
+                <button class="btn btn-primary" @onclick="Edit">Save</button>
+                <button class="btn btn-secondary" @onclick="cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    public Item item;
+    public IBrowserFile file;
+
+    protected override async Task OnInitializedAsync()
+    {
+        item = await Http.GetFromJsonAsync<Item>(Api.Items + "api/Items/" + Id);
+    }
+
+    void SelectFile(InputFileChangeEventArgs e)
+    {
+        file = e.File;
+    }
+
+    protected async Task Edit()
+    {
+        await Http.PutAsJsonAsync(Api.Items + "api/Items/" + Id, item);
+
+        if (file != null)
+        {
+            var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(file.OpenReadStream(5 * 1024 * 1024));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            content.Add(fileContent, "file", file.Name);
+            await Http.PostAsync(Api.Items + "api/Items/" + Id + "/image", content);
+        }
+
+        navigation.NavigateTo("/manageproducts");
+    }
+    void cancel()
+    { navigation.NavigateTo("/manageproducts"); }
+}

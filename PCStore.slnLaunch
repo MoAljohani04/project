@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "APIs + Blazor",
+    "Projects": [
+      { "Path": "UsersService\\UsersService.csproj", "Action": "Start" },
+      { "Path": "ItemsService\\ItemsService.csproj", "Action": "Start" },
+      { "Path": "OrdersService\\OrdersService.csproj", "Action": "Start" },
+      { "Path": "PCStoreBlazor\\PCStoreBlazor.csproj", "Action": "Start" }
+    ]
+  },
+  {
+    "Name": "Blazor only (APIs in Docker)",
+    "Projects": [
+      { "Path": "PCStoreBlazor\\PCStoreBlazor.csproj", "Action": "Start" }
+    ]
+  },
+  {
+    "Name": "MAUI only (APIs in Docker)",
+    "Projects": [
+      { "Path": "PCStoreMaui\\PCStoreMaui.csproj", "Action": "Start" }
+    ]
+  }
+]

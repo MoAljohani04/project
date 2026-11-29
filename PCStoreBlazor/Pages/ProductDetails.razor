@@ -1,0 +1,65 @@
+@page "/product/{Id:int}"
+@inject HttpClient Http
+@inject UserSession Session
+@inject NavigationManager navigation
+
+@if (item == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-5">
+            <img src="@(Api.Items + "images/" + item.Image)" class="img-fluid" />
+        </div>
+        <div class="col-md-5">
+            <h2>@item.Name</h2>
+            <p>Category: @item.Category</p>
+            <p>Brand: @item.Brand</p>
+            <p>@item.Description</p>
+            <h4>@item.Price SAR</h4>
+            <p>In stock: @item.Stock</p>
+
+            <div class="form-group">
+                <label class="control-label">Quantity</label>
+                <input type="number" min="1" class="form-control" style="width:120px" @bind="@quantity" />
+            </div>
+            <p>Total: <b>@(item.Price * quantity) SAR</b></p>
+            <button class="btn btn-success" @onclick="Buy">Buy Now</button>
+            <NavLink class="btn btn-secondary" href="products">Back</NavLink>
+            <p class="mt-2 text-danger">@message</p>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    public Item item;
+    public int quantity = 1;
+    public string message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        item = await Http.GetFromJsonAsync<Item>(Api.Items + "api/Items/" + Id);
+    }
+
+    protected async Task Buy()
+    {
+        if (!Session.IsLoggedIn)
+        {
+            navigation.NavigateTo("/login");
+            return;
+        }
+
+        var res = await Http.PostAsJsonAsync(Api.Orders + "api/Orders/buy", new BuyRequest { ItemId = Id, Quantity = quantity });
+
+        if (res.IsSuccessStatusCode)
+        {
+            var order = await res.Content.ReadFromJsonAsync<Order>();
+            navigation.NavigateTo("/ordercomplete/" + order.Id);
+        }
+        else message = await res.Content.ReadAsStringAsync();
+    }
+}

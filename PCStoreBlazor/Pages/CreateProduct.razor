@@ -1,0 +1,81 @@
+@page "/createproduct"
+@using System.Net.Http.Headers
+@inject HttpClient Http
+@inject NavigationManager navigation
+<h1>Create Product</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            <label class="control-label">Name</label>
+            <input class="form-control" @bind="@item.Name" />
+        </div>
+        <div class="form-group">
+            <label class="control-label">Category</label>
+            <input class="form-control" @bind="@item.Category" />
+        </div>
+        <div class="form-group">
+            <label class="control-label">Brand</label>
+            <input class="form-control" @bind="@item.Brand" />
+        </div>
+        <div class="form-group">
+            <label class="control-label">Description</label>
+            <input class="form-control" @bind="@item.Description" />
+        </div>
+        <div class="form-group">
+            <label class="control-label">Price</label>
+            <input type="number" class="form-control" @bind="@item.Price" />
+        </div>
+        <div class="form-group">
+            <label class="control-label">Stock</label>
+            <input type="number" class="form-control" @bind="@item.Stock" />
+        </div>
+        <div class="form-group">
+            <label class="control-label">Image</label>
+            <InputFile class="form-control" OnChange="SelectFile" accept="image/*" />
+        </div>
+        <div class="form-group mt-2">
+            <button class="btn btn-primary" @onclick="Create">Save</button>
+            <button class="btn btn-secondary" @onclick="cancel">Cancel</button>
+        </div>
+        <p class="text-danger">@message</p>
+    </div>
+</div>
+
+@code {
+    public Item item = new Item();
+    public IBrowserFile file;
+    public string message;
+
+    void SelectFile(InputFileChangeEventArgs e)
+    {
+        file = e.File;
+    }
+
+    protected async Task Create()
+    {
+        var res = await Http.PostAsJsonAsync(Api.Items + "api/Items", item);
+
+        if (!res.IsSuccessStatusCode)
+        {
+            message = await res.Content.ReadAsStringAsync();
+            return;
+        }
+
+        var created = await res.Content.ReadFromJsonAsync<Item>();
+
+        if (file != null)
+        {
+            var content = new MultipartFormDataContent();
+            var fileContent = new StreamContent(file.OpenReadStream(5 * 1024 * 1024));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            content.Add(fileContent, "file", file.Name);
+            await Http.PostAsync(Api.Items + "api/Items/" + created.Id + "/image", content);
+        }
+
+        navigation.NavigateTo("/manageproducts");
+    }
+    void cancel()
+    { navigation.NavigateTo("/manageproducts"); }
+}

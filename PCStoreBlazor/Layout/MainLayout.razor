@@ -1,0 +1,46 @@
+﻿@inherits LayoutComponentBase
+@inject UserSession Session
+@inject NavigationManager navigation
+@implements IDisposable
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            @if (Session.IsLoggedIn)
+            {
+                <span class="me-3">Hello, @Session.Name</span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="Logout">Logout</button>
+            }
+            else
+            {
+                <a href="login">Login</a>
+                <a href="register">Register</a>
+            }
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Session.OnChange += StateHasChanged;
+    }
+
+    void Logout()
+    {
+        Session.SignOut();
+        navigation.NavigateTo("/");
+    }
+
+    public void Dispose()
+    {
+        Session.OnChange -= StateHasChanged;
+    }
+}

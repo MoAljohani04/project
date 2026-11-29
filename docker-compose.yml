@@ -1,0 +1,59 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: pcstore-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "PcStore@2026"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P PcStore@2026 -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  usersservice:
+    build: ./UsersService
+    container_name: pcstore-users
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__UsersContext: "Server=sqlserver;Database=PCStoreUsersDB;User Id=sa;Password=PcStore@2026;TrustServerCertificate=True"
+    ports:
+      - "5001:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  itemsservice:
+    build: ./ItemsService
+    container_name: pcstore-items
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ItemsContext: "Server=sqlserver;Database=PCStoreItemsDB;User Id=sa;Password=PcStore@2026;TrustServerCertificate=True"
+    ports:
+      - "5002:8080"
+    volumes:
+      - item-images:/app/wwwroot/images
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  ordersservice:
+    build: ./OrdersService
+    container_name: pcstore-orders
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__OrdersContext: "Server=sqlserver;Database=PCStoreOrdersDB;User Id=sa;Password=PcStore@2026;TrustServerCertificate=True"
+      ItemsServiceUrl: "http://itemsservice:8080/"
+    ports:
+      - "5003:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      itemsservice:
+        condition: service_started
+
+volumes:
+  item-images:

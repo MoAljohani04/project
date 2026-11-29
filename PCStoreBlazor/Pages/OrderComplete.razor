@@ -1,0 +1,35 @@
+@page "/ordercomplete/{Id:int}"
+@inject HttpClient Http
+
+<h1>Thank you for your purchase!</h1>
+
+@if (order == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table w-50">
+        <tr><th>Order Number</th><td>@order.Id</td></tr>
+        <tr><th>Product</th><td>@order.ItemName</td></tr>
+        <tr><th>Quantity</th><td>@order.Quantity</td></tr>
+        <tr><th>Unit Price</th><td>@order.UnitPrice SAR</td></tr>
+        <tr><th>Total</th><td>@order.TotalPrice SAR</td></tr>
+        <tr><th>Date</th><td>@order.OrderDate</td></tr>
+        <tr><th>Status</th><td>@order.Status</td></tr>
+    </table>
+}
+
+<NavLink class="btn btn-primary" href="products">Continue Shopping</NavLink>
+<NavLink class="btn btn-secondary" href="myorders">My Orders</NavLink>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+    public Order order;
+
+    protected override async Task OnInitializedAsync()
+    {
+        order = await Http.GetFromJsonAsync<Order>(Api.Orders + "api/Orders/" + Id);
+    }
+}

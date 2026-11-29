@@ -1,0 +1,37 @@
+@page "/products"
+@inject HttpClient Http
+
+<h3>Products</h3>
+
+@if (items == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in items)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <img src="@(Api.Items + "images/" + item.Image)" class="card-img-top" style="height:200px;object-fit:cover" />
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Name</h5>
+                        <p class="card-text">@item.Category - @item.Brand</p>
+                        <p class="card-text"><b>@item.Price SAR</b></p>
+                        <NavLink class="btn btn-primary" href="@($"product/{item.Id}")">View</NavLink>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    public List<Item> items { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        items = await Http.GetFromJsonAsync<List<Item>>(Api.Items + "api/Items");
+    }
+}

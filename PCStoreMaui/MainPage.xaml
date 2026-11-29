@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PCStoreMaui.MainPage">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="10">
+
+            <Label Text="PC Store" FontSize="25" />
+
+            <Entry x:Name="email" Placeholder="Email" />
+            <Entry x:Name="password" Placeholder="Password" IsPassword="True" />
+            <Button Text="Login" Clicked="Login_Clicked" />
+
+            <Button Text="List Products" Clicked="List_Clicked" />
+
+            <Entry x:Name="itemId" Placeholder="Product Id" Keyboard="Numeric" />
+            <Button Text="Product Detail" Clicked="Detail_Clicked" />
+            <Image x:Name="itemImage" HeightRequest="200" />
+
+            <Entry x:Name="quantity" Placeholder="Quantity" Keyboard="Numeric" />
+            <Button Text="Buy" Clicked="Buy_Clicked" />
+
+            <Button Text="My Orders" Clicked="Orders_Clicked" />
+
+            <Label x:Name="res" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

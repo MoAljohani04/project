@@ -1,0 +1,26 @@
+@page "/deleteproduct/{Id:int}"
+@inject HttpClient Http
+@inject NavigationManager navigation
+<h1>Delete Product</h1>
+
+<hr />
+<div class="form-group">
+    <p>are you sure to delete product id @Id</p>
+    <button class="btn btn-danger" @onclick="(async () => await Delete())">Delete</button>
+    <button class="btn btn-secondary" @onclick="cancel">Cancel</button>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    protected async Task Delete()
+    {
+        await Http.DeleteAsync(Api.Items + "api/Items/" + Id);
+        navigation.NavigateTo("/manageproducts");
+    }
+    void cancel()
+    {
+        navigation.NavigateTo("/manageproducts");
+    }
+}
