@@ -196,8 +196,10 @@ The left menu changes with the user: **My Orders** appears after login, **Manage
 
 Requirements: Visual Studio 2022 with the MAUI workload and the .NET 9 SDK (the project targets .NET 9 so it works with Visual Studio 2022). For Android you also need an Android emulator (Tools → Android → Android Device Manager).
 
-1. Make sure the APIs are running (Option A or B).
-2. In Visual Studio choose the **MAUI only (APIs in Docker)** profile, or right-click `PCStoreMaui` → **Set as Startup Project**.
+The MAUI app is in its **own solution**, separate from the APIs and Blazor.
+
+1. Make sure the APIs are running (Option A, or Option B in another Visual Studio window).
+2. Open `PCStoreMaui/PCStoreMaui.sln` in Visual Studio.
 3. Pick the target next to the Run button: **Windows Machine** or an **Android Emulator**.
 4. Press **F5**.
 
@@ -241,13 +243,14 @@ Seeded products: Gaming PC RTX 4070, Dell XPS 15, Samsung 27" Monitor, Logitech 
 ```
 Project/
 ├── docker-compose.yml            SQL Server + 3 APIs
-├── PCStore.sln / PCStore.slnLaunch   solution + multi-start profiles
+├── PCStore.sln / PCStore.slnLaunch   APIs + Blazor solution and start profiles
 ├── PCStore.postman_collection.json
 ├── UsersService/                 Controllers, Data (DbContext), Models, Dockerfile
 ├── ItemsService/                 + wwwroot/images (product images)
 ├── OrdersService/                calls ItemsService to check/update stock
 ├── PCStoreBlazor/                Pages/, Layout/, Models/, Api.cs, UserSession.cs
-└── PCStoreMaui/                  MainPage.xaml(.cs), Models.cs, Platforms/
+└── PCStoreMaui/                  separate solution: PCStoreMaui.sln, global.json,
+                                  MainPage.xaml(.cs), Models.cs, Platforms/
 ```
 
 ---

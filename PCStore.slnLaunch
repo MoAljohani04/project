@@ -13,11 +13,5 @@
     "Projects": [
       { "Path": "PCStoreBlazor\\PCStoreBlazor.csproj", "Action": "Start" }
     ]
-  },
-  {
-    "Name": "MAUI only (APIs in Docker)",
-    "Projects": [
-      { "Path": "PCStoreMaui\\PCStoreMaui.csproj", "Action": "Start" }
-    ]
   }
 ]

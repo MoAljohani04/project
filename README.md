@@ -35,7 +35,15 @@ docker compose down
 
 1. Open `PCStore.sln`.
 2. Choose the **APIs + Blazor** startup profile (from `PCStore.slnLaunch`). The APIs use SQL Server LocalDB.
-3. If the APIs are already running in Docker, choose **Blazor only** or **MAUI only** instead.
+3. If the APIs are already running in Docker, choose **Blazor only** instead.
+
+## Run the MAUI app
+
+The MAUI app has its own solution so it is separate from the APIs and Blazor.
+
+1. Start the APIs (Docker or `PCStore.sln`).
+2. Open `PCStoreMaui/PCStoreMaui.sln` in Visual Studio 2022.
+3. Choose **Windows Machine** or an **Android Emulator** and press F5.
 
 ## Postman
 
