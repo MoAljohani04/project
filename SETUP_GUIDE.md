@@ -31,7 +31,7 @@ This guide explains what the project is, how it is organized, and how to run the
 | `ItemsService` | .NET 8 Web API | Products CRUD, image upload, serves images at `/images/{file}` | http://localhost:5002/swagger |
 | `OrdersService` | .NET 8 Web API | Orders CRUD, `POST api/Orders/buy` (checks stock by calling ItemsService) | http://localhost:5003/swagger |
 | `PCStoreBlazor` | Blazor WebAssembly (.NET 8) | Main web UI | http://localhost:5010 |
-| `PCStoreMaui` | .NET MAUI (.NET 10) | Mobile/desktop UI (bonus) | Android emulator / Windows |
+| `PCStoreMaui` | .NET MAUI (.NET 9) | Mobile/desktop UI (bonus) | Android emulator / Windows |
 
 Tech used: ASP.NET Core Web API, Entity Framework Core (SQL Server), JWT Bearer authentication, Swagger, Blazor WebAssembly + Bootstrap, .NET MAUI, Docker Compose, Postman.
 
@@ -49,7 +49,7 @@ Install these before you start:
 | [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) | APIs + Blazor | Check with `dotnet --list-sdks` |
 | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Running the APIs + SQL Server (Option A) | Must be running before `docker compose` |
 | [Visual Studio 2022](https://visualstudio.microsoft.com/) | Option B and MAUI | Workloads: **ASP.NET and web development** (includes SQL Server LocalDB) and **.NET Multi-platform App UI development** (for MAUI) |
-| .NET 10 SDK + MAUI workload | MAUI app only | Or run `dotnet workload install maui` |
+| .NET 9 SDK + MAUI workload | MAUI app only | Installed by the Visual Studio MAUI workload. `PCStoreMaui/global.json` makes this project build with the .NET 9 SDK |
 | [Postman](https://www.postman.com/) | API testing (optional) | |
 
 ---
@@ -194,7 +194,7 @@ The left menu changes with the user: **My Orders** appears after login, **Manage
 
 ### 5.2 .NET MAUI app (bonus UI)
 
-Requirements: Visual Studio 2022 with the MAUI workload and the .NET 10 SDK. For Android you also need an Android emulator (Tools → Android → Android Device Manager).
+Requirements: Visual Studio 2022 with the MAUI workload and the .NET 9 SDK (the project targets .NET 9 so it works with Visual Studio 2022). For Android you also need an Android emulator (Tools → Android → Android Device Manager).
 
 1. Make sure the APIs are running (Option A or B).
 2. In Visual Studio choose the **MAUI only (APIs in Docker)** profile, or right-click `PCStoreMaui` → **Set as Startup Project**.
@@ -264,4 +264,4 @@ Project/
 | Buy returns 401 | You are not logged in, or the token expired — log in again. |
 | Manage Products menu missing | Only the Admin account sees it. |
 | MAUI Android cannot reach the APIs | Use the emulator (not a physical phone) — it reaches your PC through `10.0.2.2`; make sure the APIs are running. |
-| MAUI project will not build | Install the .NET 10 SDK and run `dotnet workload install maui`. |
+| MAUI project will not build | Install the .NET 9 SDK and the Visual Studio **.NET Multi-platform App UI development** workload, close and reopen the solution, then Build → Clean Solution and build again. |
