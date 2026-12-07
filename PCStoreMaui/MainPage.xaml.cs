@@ -1,82 +1,80 @@
-﻿using System.Net.Http.Headers;
-using System.Text;
+﻿using System.Text;
 using Newtonsoft.Json;
 
 namespace PCStoreMaui
 {
     public partial class MainPage : ContentPage
     {
-        HttpClient httpClient = new HttpClient();
-        static string host = DeviceInfo.Platform == DevicePlatform.Android ? "10.0.2.2" : "localhost";
-        string usersUrl = "http://" + host + ":5001/api/Users/";
-        string itemsUrl = "http://" + host + ":5002/";
-        string ordersUrl = "http://" + host + ":5003/api/Orders/";
+        Item selected;
 
         public MainPage()
         {
             InitializeComponent();
         }
 
-        private async void Login_Clicked(object sender, EventArgs e)
+        protected override async void OnAppearing()
         {
-            var login = new { email = email.Text, password = password.Text };
-            var content = new StringContent(JsonConvert.SerializeObject(login), Encoding.UTF8, "application/json");
-            var response = await httpClient.PostAsync(usersUrl + "login", content);
+            base.OnAppearing();
+            welcome.Text = "Welcome " + Api.UserName;
+            await LoadProducts();
+        }
 
-            if (response.IsSuccessStatusCode)
+        private async Task LoadProducts()
+        {
+            try
             {
-                var result = JsonConvert.DeserializeObject<LoginResult>(await response.Content.ReadAsStringAsync());
-                httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", result.token);
-                res.Text = "Welcome " + result.name;
+                var response = await Api.Client.GetAsync(Api.ItemsUrl + "api/Items");
+                var items = JsonConvert.DeserializeObject<List<Item>>(await response.Content.ReadAsStringAsync());
+
+                foreach (var i in items)
+                {
+                    string file = string.IsNullOrEmpty(i.image) ? "nopic.png" : i.image;
+                    i.picture = ImageSource.FromUri(new Uri(Api.ItemsUrl + "images/" + file));
+                }
+                products.ItemsSource = items;
             }
-            else
+            catch
             {
-                res.Text = "Invalid email or password";
+                res.Text = "Cannot load products";
             }
         }
 
-        private async void List_Clicked(object sender, EventArgs e)
+        private void Products_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var response = await httpClient.GetAsync(itemsUrl + "api/Items");
-            var items = JsonConvert.DeserializeObject<List<Item>>(await response.Content.ReadAsStringAsync());
+            selected = e.CurrentSelection.FirstOrDefault() as Item;
 
-            string ta = "";
-            foreach (var i in items)
+            if (selected != null)
             {
-                ta += i.id + " - " + i.name + " - " + i.price + " SAR - Stock: " + i.stock + "\n";
+                itemImage.Source = selected.picture;
+                itemImage.IsVisible = true;
+                details.Text = selected.name + "\n" + selected.category + " - " + selected.brand + "\n" + selected.description;
+                res.Text = "";
             }
-            res.Text = ta;
-        }
-
-        private async void Detail_Clicked(object sender, EventArgs e)
-        {
-            var response = await httpClient.GetAsync(itemsUrl + "api/Items/" + itemId.Text);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                res.Text = "Product not found";
-                return;
-            }
-
-            var i = JsonConvert.DeserializeObject<Item>(await response.Content.ReadAsStringAsync());
-            itemImage.Source = ImageSource.FromUri(new Uri(itemsUrl + "images/" + i.image));
-            res.Text = i.name + "\n" + i.category + " - " + i.brand + "\n" + i.description + "\nPrice: " + i.price + " SAR\nStock: " + i.stock;
         }
 
         private async void Buy_Clicked(object sender, EventArgs e)
         {
-            var buy = new { itemId = int.Parse(itemId.Text), quantity = int.Parse(quantity.Text) };
+            if (selected == null)
+            {
+                res.Text = "Select a product first";
+                return;
+            }
+
+            if (!int.TryParse(quantity.Text, out int qty))
+            {
+                res.Text = "Enter a valid quantity";
+                return;
+            }
+
+            var buy = new { itemId = selected.id, quantity = qty };
             var content = new StringContent(JsonConvert.SerializeObject(buy), Encoding.UTF8, "application/json");
-            var response = await httpClient.PostAsync(ordersUrl + "buy", content);
+            var response = await Api.Client.PostAsync(Api.OrdersUrl + "buy", content);
 
             if (response.IsSuccessStatusCode)
             {
                 var o = JsonConvert.DeserializeObject<Order>(await response.Content.ReadAsStringAsync());
                 res.Text = "Order " + o.id + " completed\n" + o.itemName + " x " + o.quantity + "\nTotal: " + o.totalPrice + " SAR";
-            }
-            else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            {
-                res.Text = "Please login first";
+                await LoadProducts();
             }
             else
             {
@@ -86,14 +84,7 @@ namespace PCStoreMaui
 
         private async void Orders_Clicked(object sender, EventArgs e)
         {
-            var response = await httpClient.GetAsync(ordersUrl);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                res.Text = "Please login first";
-                return;
-            }
-
+            var response = await Api.Client.GetAsync(Api.OrdersUrl);
             var orders = JsonConvert.DeserializeObject<List<Order>>(await response.Content.ReadAsStringAsync());
 
             string ta = "";
@@ -101,7 +92,18 @@ namespace PCStoreMaui
             {
                 ta += o.id + " - " + o.itemName + " x " + o.quantity + " - " + o.totalPrice + " SAR - " + o.status + "\n";
             }
-            res.Text = ta;
+            await DisplayAlert("My Orders", ta == "" ? "No orders yet" : ta, "OK");
+        }
+
+        private async void Logout_Clicked(object sender, EventArgs e)
+        {
+            Api.Client.DefaultRequestHeaders.Authorization = null;
+            Api.UserName = null;
+            selected = null;
+            itemImage.IsVisible = false;
+            details.Text = "";
+            res.Text = "";
+            await Shell.Current.GoToAsync("//LoginPage");
         }
     }
 }

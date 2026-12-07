@@ -1,6 +1,6 @@
 namespace PCStoreMaui
 {
-    internal class Item
+    public class Item
     {
         public int id { get; set; }
         public string name { get; set; }
@@ -10,9 +10,10 @@ namespace PCStoreMaui
         public decimal price { get; set; }
         public int stock { get; set; }
         public string image { get; set; }
+        public ImageSource picture { get; set; }
     }
 
-    internal class Order
+    public class Order
     {
         public int id { get; set; }
         public int itemId { get; set; }
@@ -23,7 +24,7 @@ namespace PCStoreMaui
         public string status { get; set; }
     }
 
-    internal class LoginResult
+    public class LoginResult
     {
         public string token { get; set; }
         public int id { get; set; }

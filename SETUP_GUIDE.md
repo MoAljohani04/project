@@ -203,9 +203,14 @@ The MAUI app is in its **own solution**, separate from the APIs and Blazor.
 3. Pick the target next to the Run button: **Windows Machine** or an **Android Emulator**.
 4. Press **F5**.
 
-The app is a single screen with: Email/Password + **Login**, **List Products**, Product Id + **Product Detail** (shows the image), Quantity + **Buy**, and **My Orders**. Results appear in the label at the bottom.
+The app has two pages:
 
-The app picks the API host automatically (`PCStoreMaui/MainPage.xaml.cs`): `10.0.2.2` on the Android emulator (the emulator's alias for your PC) and `localhost` on Windows. Plain HTTP is allowed on Android (`usesCleartextTraffic="true"`).
+| Page | File | What it does |
+|---|---|---|
+| Login | `LoginPage.xaml` | Opens first. Enter email and password and press **Login**. Shows an error for a wrong login or when the APIs are not running. |
+| Products | `MainPage.xaml` | Opens after login. Shows "Welcome &lt;name&gt;", a **Logout** button and the product list with image, name, price and stock. Tap a product to see a large image and its details, enter a quantity and press **Buy**. **My Orders** shows your orders in a pop-up. |
+
+The app picks the API host automatically (`PCStoreMaui/Api.cs`): `10.0.2.2` on the Android emulator (the emulator's alias for your PC) and `localhost` on Windows. Plain HTTP is allowed on Android (`usesCleartextTraffic="true"`).
 
 ---
 
@@ -250,7 +255,7 @@ Project/
 ├── OrdersService/                calls ItemsService to check/update stock
 ├── PCStoreBlazor/                Pages/, Layout/, Models/, Api.cs, UserSession.cs
 └── PCStoreMaui/                  separate solution: PCStoreMaui.sln, global.json,
-                                  MainPage.xaml(.cs), Models.cs, Platforms/
+                                  LoginPage, MainPage (products), Api.cs, Models.cs, Platforms/
 ```
 
 ---
